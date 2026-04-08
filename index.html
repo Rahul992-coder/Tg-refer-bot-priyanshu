@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Refer & Earn</title>
+
+  <!-- Telegram WebApp Script -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #22c55e;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      width: 80%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🚀 Refer & Earn</h1>
+
+<div class="box">
+  <p id="user">Loading user...</p>
+</div>
+
+<div class="box">
+  <h3>Your Referral Link</h3>
+  <input id="refLink" readonly>
+  <br><br>
+  <button onclick="copyLink()">Copy Link</button>
+</div>
+
+<div class="box">
+  <h3>Balance</h3>
+  <p id="balance">₹0</p>
+</div>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+
+  let user = tg.initDataUnsafe.user;
+
+  let userId = user ? user.id : "guest";
+
+  document.getElementById("user").innerText =
+    "👤 User ID: " + userId;
+
+  // Referral Link
+  let link = window.location.origin + "?ref=" + userId;
+  document.getElementById("refLink").value = link;
+
+  // Fake balance (frontend only demo)
+  let balance = localStorage.getItem("balance_" + userId) || 0;
+  document.getElementById("balance").innerText = "₹" + balance;
+
+  // Check referral
+  const urlParams = new URLSearchParams(window.location.search);
+  const ref = urlParams.get("ref");
+
+  if (ref && ref !== userId) {
+    let refBal = localStorage.getItem("balance_" + ref) || 0;
+    refBal = parseInt(refBal) + 2;
+
+    localStorage.setItem("balance_" + ref, refBal);
+  }
+
+  function copyLink() {
+    let input = document.getElementById("refLink");
+    input.select();
+    document.execCommand("copy");
+    alert("Link Copied!");
+  }
+</script>
+
+</body>
+</html>
